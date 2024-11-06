@@ -19,21 +19,9 @@ import retrofit2.http.Part;
 import retrofit2.http.Path;
 
 public interface ChatApi {
-    @POST("/api/chat/test/{chatroomId}")
+    @POST("/api/chat/{chatroomId}")
     Call<SuccessResponse<Chat>> chatSend(
             @Path("chatroomId") int chatroomId,
             @Body ChatSendRequest chatSendRequest
-    );
-
-    @POST("/api/chatroom/member/{memberId}")
-    Call<SuccessResponse<List<Chatroom>>> loadChatrooms(
-            @Path("memberId") String memberId
-    );
-
-    @Multipart
-    @POST("/api/chatroom")
-    Call<SuccessResponse<String>> createChatroom(
-            @Part MultipartBody.Part chatroomProfile,
-            @Part("chatroomInfo") ChatroomCreateRequest chatroomCreateRequest
     );
 }
