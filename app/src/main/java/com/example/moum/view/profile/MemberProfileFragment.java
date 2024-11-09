@@ -123,6 +123,9 @@ public class MemberProfileFragment extends BottomSheetDialogFragment {
                     teams.addAll(targetMember.getTeams());
                     teamsAdapter.notifyItemInserted(teams.size()-1);
                 }
+                binding.textviewNickname.setText(targetMember.getName());
+                binding.textviewDescription.setText(targetMember.getProfileDescription());
+                binding.textviewLocation.setText(String.format("%s(%s) | %s", targetMember.getInstrument(), targetMember.getProficiency(), targetMember.getAddress()));
                 Glide.with(context).load(targetMember.getProfileImageUrl()).into(binding.imageviewProfile);
             }
             else if(validation == Validation.NETWORK_FAILED){
