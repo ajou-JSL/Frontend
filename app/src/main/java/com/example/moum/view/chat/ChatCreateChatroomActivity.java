@@ -90,7 +90,7 @@ public class ChatCreateChatroomActivity extends AppCompatActivity {
                 int i = 0;
                 teamNameList = new String[teams.size()];
                 for(Team team : teams)
-                    if(team.getLeaderId() == id){
+                    if(team.getLeaderId().equals(id)){
                         teamNameList[i++] = team.getTeamName();
                         teamsAsLeader.add(team);
                     }
