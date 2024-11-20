@@ -207,8 +207,8 @@ public class MoumUpdateActivity extends AppCompatActivity {
                 if(loadedMoum.getMusic() != null &&!loadedMoum.getMusic().isEmpty()){
                     for(Music music : loadedMoum.getMusic()){
                         View songChild = addSongLayout(songParent);
-                        TextView edittextSingName = songChild.findViewById(R.id.music_name);
-                        TextView edittextArtistName = songChild.findViewById(R.id.artist_name);
+                        EditText edittextSingName = songChild.findViewById(R.id.edittext_music_name);
+                        EditText edittextArtistName = songChild.findViewById(R.id.edittext_artist_name);
                         edittextSingName.setText(music.getMusicName());
                         edittextArtistName.setText(music.getArtistName());
                     }
