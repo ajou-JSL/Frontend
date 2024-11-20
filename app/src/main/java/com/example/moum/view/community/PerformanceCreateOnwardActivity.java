@@ -31,25 +31,17 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
 import com.example.moum.R;
-import com.example.moum.data.dto.PerformRequest;
 import com.example.moum.data.entity.Member;
 import com.example.moum.data.entity.Moum;
 import com.example.moum.data.entity.Music;
 import com.example.moum.data.entity.Performance;
-import com.example.moum.databinding.ActivityMoumUpdateBinding;
 import com.example.moum.databinding.ActivityPerformanceCreateOnwardBinding;
 import com.example.moum.utils.SharedPreferenceManager;
 import com.example.moum.utils.Validation;
-import com.example.moum.utils.WrapContentLinearLayoutManager;
 import com.example.moum.view.auth.InitialActivity;
-import com.example.moum.view.chat.adapter.ChatroomParticipantAdapter;
-import com.example.moum.view.community.adapter.PerformanceParticipantAdapter;
-import com.example.moum.view.dialog.MoumUpdateDialog;
+import com.example.moum.view.community.adapter.ParticipantAdapter;
 import com.example.moum.view.dialog.PerformCreateDialog;
-import com.example.moum.view.moum.MoumUpdateActivity;
-import com.example.moum.view.moum.adapter.MoumUpdateImageAdapter;
 import com.example.moum.viewmodel.community.PerformanceCreateOnwardViewModel;
-import com.example.moum.viewmodel.moum.MoumUpdateViewModel;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -71,7 +63,7 @@ public class PerformanceCreateOnwardActivity extends AppCompatActivity {
     private ActivityResultLauncher<PickVisualMediaRequest> pickMultipleMedia;
     private ArrayList<Uri> uris = new ArrayList<>();
     private ArrayList<Member> members = new ArrayList<>();
-    private PerformanceParticipantAdapter performanceParticipantAdapter;
+    private ParticipantAdapter performanceParticipantAdapter;
 
     @SuppressLint("DefaultLocale")
     @Override
@@ -172,7 +164,7 @@ public class PerformanceCreateOnwardActivity extends AppCompatActivity {
 
         /*참여 멤버 리사이클러뷰 표시*/
         RecyclerView recyclerView = binding.recyclerPerformParticipants;
-        performanceParticipantAdapter = new PerformanceParticipantAdapter();
+        performanceParticipantAdapter = new ParticipantAdapter();
         performanceParticipantAdapter.setParticipants(members, id, context);
         recyclerView.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false));
         recyclerView.setAdapter(performanceParticipantAdapter);
