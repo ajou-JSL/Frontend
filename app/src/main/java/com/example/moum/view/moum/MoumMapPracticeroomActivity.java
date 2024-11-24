@@ -115,7 +115,7 @@ public class MoumMapPracticeroomActivity extends AppCompatActivity implements On
         viewModel.getIsLoadPracticeroomSuccess().observe(this, isLoadPracticeroomSuccess -> {
             Validation validation = isLoadPracticeroomSuccess.getValidation();
             Practiceroom loadedPracticeroom = isLoadPracticeroomSuccess.getData();
-            if(validation == Validation.DELETE_MOUM_SUCCESS){
+            if(validation == Validation.PRACTICE_ROOM_GET_SUCCESS){
                 practiceroom = loadedPracticeroom;
                 if(loadedPracticeroom.getName() != null) binding.textviewPracticeroomName.setText(loadedPracticeroom.getName());
                 if(loadedPracticeroom.getPrice() != null) binding.textviewPracticeroomPrice.setText(String.format("%d", loadedPracticeroom.getPrice()));
@@ -125,40 +125,42 @@ public class MoumMapPracticeroomActivity extends AppCompatActivity implements On
                 if(loadedPracticeroom.getPhone() != null) binding.textviewPracticeroomPhone.setText(loadedPracticeroom.getPhone());
                 if(loadedPracticeroom.getEmail() != null) binding.textviewPracticeroomEmail.setText(loadedPracticeroom.getEmail());
                 if(loadedPracticeroom.getStand() != null) binding.textviewPracticeroomStand.setText(String.format("%d", loadedPracticeroom.getStand()));
-                if(loadedPracticeroom.getPiano() != null) {
+                if(loadedPracticeroom.getHasPiano() != null && loadedPracticeroom.getHasPiano()) {
                     binding.checkboxPracticeroomPiano.setText("있음");
                     binding.checkboxPracticeroomPiano.setChecked(true);
                     binding.checkboxPracticeroomPiano.setEnabled(false);
                 }
-                if(loadedPracticeroom.getAmp() != null){
+                if(loadedPracticeroom.getHasAmp() != null && loadedPracticeroom.getHasAmp()) {
                     binding.checkboxPracticeroomAmp.setText("있음");
                     binding.checkboxPracticeroomAmp.setChecked(true);
                     binding.checkboxPracticeroomAmp.setEnabled(false);
                 }
-                if(loadedPracticeroom.getSpeaker() != null){
+                if(loadedPracticeroom.getHasSpeaker() != null && loadedPracticeroom.getHasSpeaker()) {
                     binding.checkboxPracticeroomSpeaker.setText("있음");
                     binding.checkboxPracticeroomSpeaker.setChecked(true);
                     binding.checkboxPracticeroomSpeaker.setEnabled(false);
                 }
-                if(loadedPracticeroom.getDrums() != null) {
+                if(loadedPracticeroom.getHasDrums() != null && loadedPracticeroom.getHasDrums()) {
                     binding.checkboxPracticeroomDrum.setText("있음");
                     binding.checkboxPracticeroomDrum.setChecked(true);
                     binding.checkboxPracticeroomDrum.setEnabled(false);
                 }
-                Glide.with(context)
-                        .applyDefaultRequestOptions(new RequestOptions()
-                        .placeholder(R.drawable.background_more_rounded_gray_size_fit2)
-                        .error(R.drawable.background_more_rounded_gray_size_fit2))
-                        .load(loadedPracticeroom.getImageUrl()).into(binding.imageviewPracticeroom);
-                binding.imageviewPracticeroom.setClipToOutline(true);
-                if(Boolean.TRUE.equals(viewModel.getIsNaverMapReady().getValue())){
-                    Marker marker = new Marker();
-                    marker.setPosition(new LatLng(loadedPracticeroom.getLatitude(), loadedPracticeroom.getLongitude()));
-                    marker.setMap(naverMap);
-                    marker.setCaptionText(loadedPracticeroom.getName());
+                if(practiceroom.getImageUrls() != null && !practiceroom.getImageUrls().isEmpty()) {
+                    Glide.with(context)
+                            .applyDefaultRequestOptions(new RequestOptions()
+                            .placeholder(R.drawable.background_more_rounded_gray_size_fit2)
+                            .error(R.drawable.background_more_rounded_gray_size_fit2))
+                            .load(loadedPracticeroom.getImageUrls().get(0)).into(binding.imageviewPracticeroom);
+                    binding.imageviewPracticeroom.setClipToOutline(true);
                 }
-                binding.buttonGotoNaverMap.setEnabled(true);
-
+                if(loadedPracticeroom.getLatitude() != null && loadedPracticeroom.getLongitude() != null)
+                    if(Boolean.TRUE.equals(viewModel.getIsNaverMapReady().getValue())){
+                        Marker marker = new Marker();
+                        marker.setPosition(new LatLng(loadedPracticeroom.getLatitude(), loadedPracticeroom.getLongitude()));
+                        marker.setMap(naverMap);
+                        marker.setCaptionText(loadedPracticeroom.getName());
+                        binding.buttonGotoNaverMap.setEnabled(true);
+                    }
             }
             else if(validation == Validation.NETWORK_FAILED){
                 Toast.makeText(context, "호출에 실패하였습니다.", Toast.LENGTH_SHORT).show();

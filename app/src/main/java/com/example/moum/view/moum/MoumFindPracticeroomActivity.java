@@ -3,10 +3,13 @@ package com.example.moum.view.moum;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
@@ -44,6 +47,7 @@ public class MoumFindPracticeroomActivity extends AppCompatActivity {
     private Integer teamId;
     private Integer moumId;
     private Integer leaderId;
+    private Boolean isLoading = false;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -91,6 +95,72 @@ public class MoumFindPracticeroomActivity extends AppCompatActivity {
         recyclerView.setLayoutManager(new WrapContentLinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false));
         recyclerView.setAdapter(moumPracticeroomAdapter);
 
+        /*연습실 불러오기*/
+        viewModel.loadPracticeroom();
+
+        /*연습실 불러오기 결과 감시*/
+        viewModel.getIsLoadPracticeroomSuccess().observe(this, isLoadPracticeroomSuccess -> {
+            Validation validation = isLoadPracticeroomSuccess.getValidation();
+            List<Practiceroom> loadedPracticerooms = isLoadPracticeroomSuccess.getData();
+            if(validation == Validation.PRACTICE_ROOM_GET_SUCCESS && !loadedPracticerooms.isEmpty()) {
+                practicerooms.clear();
+                practicerooms.addAll(loadedPracticerooms);
+                moumPracticeroomAdapter.notifyItemInserted(practicerooms.size()-1);
+                viewModel.setRecentPageNumber(loadedPracticerooms.size());
+            }
+            else if(validation == Validation.PRACTICE_ROOM_GET_SUCCESS){
+                Toast.makeText(context, "등록된 연습실이 없습니다.", Toast.LENGTH_SHORT).show();
+            }
+            else if(validation == Validation.NETWORK_FAILED) {
+                Toast.makeText(context, "호출에 실패하였습니다.", Toast.LENGTH_SHORT).show();
+            }
+            else{
+                Toast.makeText(context, "연습실 불러오기에 실패하였습니다.", Toast.LENGTH_SHORT).show();
+                Log.e(TAG, "감시 결과를 알 수 없습니다.");
+            }
+        });
+
+        /*최하단에서 스크롤 시 다음 리스트 불러오기*/
+        long DEBOUNCE_DELAY = 0;
+        Handler handler = new Handler(Looper.getMainLooper());
+        recyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(@NonNull RecyclerView recyclerView, int newState) {
+                super.onScrollStateChanged(recyclerView, newState);
+                if(!recyclerView.canScrollVertically(1) && newState == RecyclerView.SCROLL_STATE_IDLE &&  !isLoading){
+                    if(practicerooms.isEmpty())
+                        return;
+                    isLoading = true;
+                    viewModel.loadNextPracticeroom();
+                    handler.postDelayed(() -> isLoading = false, DEBOUNCE_DELAY);
+                }
+            }
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                super.onScrolled(recyclerView, dx, dy);
+            }
+        });
+
+        /*다음 연습실 리스트 가져오기 감시 결과*/
+        viewModel.getIsLoadNextPracticeroomSuccess().observe(this, isLoadNextPracticeroomSuccess -> {
+            Validation validation = isLoadNextPracticeroomSuccess.getValidation();
+            List<Practiceroom> loadedPracticerooms = isLoadNextPracticeroomSuccess.getData();
+            if(validation == Validation.PRACTICE_ROOM_GET_SUCCESS && !loadedPracticerooms.isEmpty()) {
+                practicerooms.addAll(loadedPracticerooms);
+                moumPracticeroomAdapter.notifyItemInserted(practicerooms.size()-1);
+                viewModel.setRecentPageNumber(loadedPracticerooms.size());
+            }
+            else if(validation == Validation.PRACTICE_ROOM_GET_SUCCESS){
+            }
+            else if(validation == Validation.NETWORK_FAILED) {
+                Toast.makeText(context, "호출에 실패하였습니다.", Toast.LENGTH_SHORT).show();
+            }
+            else{
+                Toast.makeText(context, "다음 연습실 불러오기에 실패하였습니다.", Toast.LENGTH_SHORT).show();
+                Log.e(TAG, "감시 결과를 알 수 없습니다.");
+            }
+        });
+
         /*검색창 세팅*/
         binding.searchviewPracticeroom.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
@@ -109,7 +179,7 @@ public class MoumFindPracticeroomActivity extends AppCompatActivity {
         viewModel.getIsQueryPracticeroomSuccess().observe(this, isQueryPracticeroomSuccess -> {
             Validation validation = isQueryPracticeroomSuccess.getValidation();
             List<Practiceroom> loadedPracticerooms = isQueryPracticeroomSuccess.getData();
-            if(validation == Validation.DELETE_MOUM_SUCCESS) { //TODO 바꿔야해
+            if(validation == Validation.PRACTICE_ROOM_GET_SUCCESS) { //TODO 바꿔야해
                 practicerooms.clear();
                 practicerooms.addAll(loadedPracticerooms);
                 moumPracticeroomAdapter.notifyDataSetChanged();
@@ -131,5 +201,11 @@ public class MoumFindPracticeroomActivity extends AppCompatActivity {
         intent.putExtra("moumId", moumId);
         intent.putExtra("leaderId", leaderId);
         startActivity(intent);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        viewModel.clearPage();
     }
 }
