@@ -43,7 +43,6 @@
             android:layout_marginStart="5dp"
             android:text="자유게시판"
             android:textSize="18sp"
-            android:textStyle="bold"
             android:fontFamily="@font/noto_sans_kr_black"
             android:includeFontPadding="false"
 
@@ -63,14 +62,13 @@
             app:srcCompat="@drawable/ic_menu" />
 
         <FrameLayout
-            android:id="@+id/wishlist"
             android:layout_width="48dp"
             android:layout_height="48dp"
             android:layout_gravity="end|center_vertical"
            app:layout_constraintEnd_toStartOf="@id/menu">
 
         <ToggleButton
-            android:id="@+id/Wishlist"
+            android:id="@+id/wishlist"
             android:layout_width="30dp"
             android:layout_height="30dp"
             android:layout_gravity="center"
