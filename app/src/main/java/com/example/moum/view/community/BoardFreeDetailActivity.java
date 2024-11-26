@@ -81,7 +81,7 @@ public class BoardFreeDetailActivity extends AppCompatActivity {
     }
 
     private void initWishlistButton() {
-        wishlistButton = findViewById(R.id.Wishlist);
+        wishlistButton = findViewById(R.id.wishlist);
         wishlistButton.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
             @Override
             public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
