@@ -115,8 +115,6 @@ public class BoardFreeWriteViewModel extends AndroidViewModel {
     }
 
     public void createArticle(String title, String content, String category, Integer genre, Context context){
-        Log.e("BoardFreeWriteViewModel", "createArticle 호출되었습니다");
-
         /*processing for repository*/
         Article articleToCreate = article.getValue();
         articleToCreate.setTitle(title);

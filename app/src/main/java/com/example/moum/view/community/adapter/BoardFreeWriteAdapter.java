@@ -14,11 +14,9 @@ import androidx.annotation.RequiresApi;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
-import com.bumptech.glide.load.engine.DiskCacheStrategy;
 import com.example.moum.R;
 import com.example.moum.view.community.BoardFreeWriteActivity;
-import com.example.moum.view.moum.MoumCreateActivity;
-import com.example.moum.view.moum.adapter.MoumCreateImageAdapter;
+
 
 import java.util.ArrayList;
 
