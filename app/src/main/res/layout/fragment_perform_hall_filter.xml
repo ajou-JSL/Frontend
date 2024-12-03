@@ -153,7 +153,7 @@
                         android:layout_height="wrap_content"
                         android:stepSize="1.0"
                         android:valueFrom="0.0"
-                        android:valueTo="100.0"
+                        android:valueTo="1000000.0"
                         app:values="@array/filter_range_price"
                         style="style/RangeSliderStyle"/>
                 </LinearLayout>

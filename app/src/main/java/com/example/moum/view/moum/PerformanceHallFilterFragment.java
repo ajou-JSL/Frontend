@@ -58,21 +58,21 @@ public class PerformanceHallFilterFragment extends BottomSheetDialogFragment {
         /*이전에 저장된 필터링 값 가져오기*/
         Bundle bundle = getArguments();
         if(bundle == null) dismiss();
-        args.setSortBy(bundle.getString("sortBy", "distance"));
-        args.setOrderBy(bundle.getString("orderBy", "asc"));
-        args.setMinPrice(bundle.getInt("minPrice"));
-        args.setMaxPrice(bundle.getInt("maxPrice"));
-        args.setMaxHallSize(bundle.getInt("maxHallSize"));
-        args.setMinHallSize(bundle.getInt("minHallSize"));
-        args.setMinCapacity(bundle.getInt("minCapacity"));
-        args.setMaxCapacity(bundle.getInt("maxCapacity"));
-        args.setMinStand(bundle.getInt("minStand"));
-        args.setMaxStand(bundle.getInt("maxStand"));
-        args.setHasPiano(bundle.getBoolean("hasPiano"));
-        args.setHasAmp(bundle.getBoolean("hasAmp"));
-        args.setHasSpeaker(bundle.getBoolean("hasSpeaker"));
-        args.setHasMic(bundle.getBoolean("hasMic"));
-        args.setHasDrums(bundle.getBoolean("hasDrums"));
+//        args.setSortBy(bundle.getString("sortBy", "distance"));
+//        args.setOrderBy(bundle.getString("orderBy", "asc"));
+//        args.setMinPrice(bundle.getInt("minPrice"));
+//        args.setMaxPrice(bundle.getInt("maxPrice"));
+//        args.setMaxHallSize(bundle.getInt("maxHallSize"));
+//        args.setMinHallSize(bundle.getInt("minHallSize"));
+//        args.setMinCapacity(bundle.getInt("minCapacity"));
+//        args.setMaxCapacity(bundle.getInt("maxCapacity"));
+//        args.setMinStand(bundle.getInt("minStand"));
+//        args.setMaxStand(bundle.getInt("maxStand"));
+//        args.setHasPiano(bundle.getBoolean("hasPiano"));
+//        args.setHasAmp(bundle.getBoolean("hasAmp"));
+//        args.setHasSpeaker(bundle.getBoolean("hasSpeaker"));
+//        args.setHasMic(bundle.getBoolean("hasMic"));
+//        args.setHasDrums(bundle.getBoolean("hasDrums"));
 
         /*x 버튼 클릭 이벤트*/
         binding.buttonDismiss.setOnClickListener(new View.OnClickListener() {
@@ -322,7 +322,7 @@ public class PerformanceHallFilterFragment extends BottomSheetDialogFragment {
                 speakerAdapter.notifyDataSetChanged();
                 micAdapter.notifyDataSetChanged();
                 drumAdapter.notifyDataSetChanged();
-                binding.sliderPrice.setValues(0f, 100f);
+                binding.sliderPrice.setValues(0f, 1000000f);
                 binding.sliderCapacity.setValues(0f, 200f);
                 binding.sliderHallSize.setValues(0f, 10000f);
                 binding.sliderStand.setValues(0f, 50f);
