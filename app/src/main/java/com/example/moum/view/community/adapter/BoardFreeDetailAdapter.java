@@ -1,40 +1,54 @@
 package com.example.moum.view.community.adapter;
 
 import android.content.Context;
-import android.content.Intent;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ImageView;
-import android.widget.PopupMenu;
 import android.widget.ImageButton;
 import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.lifecycle.LifecycleOwner;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.RequestOptions;
 import com.example.moum.R;
-import com.example.moum.data.entity.Article;
 import com.example.moum.data.entity.Comment;
 import com.example.moum.utils.TimeAgo;
 import com.example.moum.view.community.BoardFreeDetailActivity;
-import com.example.moum.view.community.BoardFreeWriteActivity;
+import com.example.moum.viewmodel.community.BoardFreeDetailViewModel;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class BoardFreeDetailAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private static final int VIEW_TYPE_COMMENT = 0;
 
-    private Article articleItem;
-    private ArrayList<Comment> commentList;
+    private final BoardFreeDetailViewModel boardFreeDetailViewModel;
+    private List<Comment> commentList = new ArrayList<>();
     private AdapterView.OnItemClickListener onItemClickListener;
-    private Context context;
+    private final Context context;
+    private OnProfileClickListener profileClickListener;
 
-    public BoardFreeDetailAdapter(ArrayList<Comment> commentList, Context context) {
+    public Comment getCommentAt(int position) {
+        if (position >= 0 && position < commentList.size()) {
+            return commentList.get(position);
+        }
+        return null; // 범위를 벗어난 경우 null 반환
+    }
+
+    public interface OnProfileClickListener {
+        void onProfileClick(int position); // 포지션이나 다른 데이터 전달
+    }
+
+    public BoardFreeDetailAdapter(ArrayList<Comment> commentList, Context context, BoardFreeDetailViewModel boardFreeDetailViewModel) {
         this.commentList = commentList;
         this.context = context;
+        this.boardFreeDetailViewModel = boardFreeDetailViewModel;
     }
 
     @Override
@@ -47,11 +61,13 @@ public class BoardFreeDetailAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         return (commentList != null ? commentList.size() : 0);
     }
 
-    // 댓글 데이터 업데이트
-    public void updateComment(ArrayList<Comment> comments) {
-        this.commentList = comments;
+
+    public void updateComment(List<Comment> comments) {
+        commentList.clear();
+        commentList.addAll(comments);
         notifyDataSetChanged();
     }
+
 
     @NonNull
     @Override
@@ -67,6 +83,10 @@ public class BoardFreeDetailAdapter extends RecyclerView.Adapter<RecyclerView.Vi
         ((CommentViewHolder) holder).bind(comment);
     }
 
+    public void setOnProfileClickListener(OnProfileClickListener listener) {
+        this.profileClickListener = listener;
+    }
+
     class CommentViewHolder extends RecyclerView.ViewHolder {
         private TextView commentContent, commentWriter, commentTimestamp;
         private ImageView profileImage;
@@ -77,14 +97,20 @@ public class BoardFreeDetailAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             commentWriter = itemView.findViewById(R.id.item_board_free_comment_writer);
             commentTimestamp = itemView.findViewById(R.id.item_board_free_comment_time);
             commentContent = itemView.findViewById(R.id.item_board_free_comment_content);
-
-            profileImage = itemView.findViewById(R.id.board_free_detail_image);
+            profileImage = itemView.findViewById(R.id.item_board_free_comment_image);
             menu = itemView.findViewById(R.id.menu);
 
             menu.setOnClickListener(v -> {
-                int position = getBindingAdapterPosition();  // 아이템 포지션 가져오기
+                int position = getBindingAdapterPosition();
                 if (position != RecyclerView.NO_POSITION) {
-                    showPopupMenu(v, position);  // 포지션을 함께 전달
+                    showPopupMenu(v, position);
+                }
+            });
+
+            profileImage.setOnClickListener(v -> {
+                int position = getBindingAdapterPosition();
+                if (position != RecyclerView.NO_POSITION && profileClickListener != null) {
+                    profileClickListener.onProfileClick(position);
                 }
             });
         }
@@ -93,6 +119,25 @@ public class BoardFreeDetailAdapter extends RecyclerView.Adapter<RecyclerView.Vi
             commentWriter.setText(comment.getAuthor());
             commentTimestamp.setText(TimeAgo.getTimeAgo(comment.getCreateAt()));
             commentContent.setText(comment.getContent());
+
+            // context가 LifecycleOwner인지 확인 후 처리
+            if (context instanceof LifecycleOwner) {
+                LifecycleOwner lifecycleOwner = (LifecycleOwner) context;
+
+                // ViewModel에서 멤버 정보를 가져오고 observe를 설정
+                boardFreeDetailViewModel.getIsLoadItemMemberSuccess().observe(lifecycleOwner, member -> {
+                    if (member != null && member.getData().getProfileImageUrl() != null) {
+                        Glide.with(profileImage.getContext())
+                                .load(member.getData().getProfileImageUrl())
+                                .apply(new RequestOptions().circleCrop())
+                                .into(profileImage);
+                    } else {
+                        profileImage.setImageResource(R.drawable.background_circle_darkgray);
+                    }
+                });
+            }
+            boardFreeDetailViewModel.loadItemProfileImage(comment.getAuthorId());
+
         }
 
         private void showPopupMenu(View view, int position) {
