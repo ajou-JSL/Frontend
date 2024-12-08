@@ -9,13 +9,13 @@ public class Article {
     private Integer id;
     private Integer authorId;
     private String title;
-    private String category; //TODO enum으로 리팩토링
+    private String category;
     private String content;
     private Integer viewCounts;
     private Integer commentsCounts;
-    private Integer genres;
+    private String genre;
     private Integer likeCounts;
-    private List<String> fileURL;
+    private String fileUrl;
     private String author;
     private String authorName; // 닉네임 추가
     private List<Comment> comments;
@@ -44,7 +44,7 @@ public class Article {
         return viewCounts;
     }
 
-    public Integer getGenre() { return genres; }
+    public String getGenre() { return genre; }
 
     public String getAuthor() {return author;}
 
@@ -60,7 +60,7 @@ public class Article {
 
     public String getUpdateAt() { return updatedAt; }
 
-    public List<String> getFileURL() { return fileURL; }
+    public String getFileUrl() { return fileUrl; }
 
     public void setId(Integer id) {this.id = id;}
 
@@ -86,9 +86,9 @@ public class Article {
 
     public void setUpdateAt(String updateAt) { this.updatedAt = updateAt; }
 
-    public void setFileURL(List<String> fileURL) { this.fileURL = fileURL; }
+    public void setFileUrl(String fileUrl) { this.fileUrl = fileUrl; }
 
-    public void setGenre(Integer genres) { this.genres = genres; }
+    public void setGenre(String genre) { this.genre = genre; }
 
     @Override
     public String toString() {
@@ -101,13 +101,12 @@ public class Article {
                 ", viewCounts=" + viewCounts +
                 ", commentCounts=" + commentsCounts +
                 ", likeCounts=" + likeCounts +
-                ", imageURL=" + fileURL + '\'' +
+                ", fileUrl=" + fileUrl + '\'' +
                 ", author='" + author + '\'' +
                 ", comments=" + comments +
                 ", createdAt='" + createdAt + '\'' +
                 ", viewCounts=" + updatedAt +
+                ", genre =" + genre +
                 '}';
     }
-
-
 }
